@@ -19,8 +19,8 @@ jamais modifiées. Seuls les candidats absents du fichier (nouveau lot, nouvelle
 sont ajoutés. Les années sont détectées automatiquement dans data/landing/.
 Option --full : régénère tout le fichier depuis zéro.
 
-Usage (depuis la racine du dépôt) :
-    python src/generate_candidate_profiles.py
+Usage (depuis n'importe quel répertoire) :
+    python src/generate_candidate_profile.py
 """
 import argparse
 import hashlib
@@ -33,7 +33,8 @@ from pathlib import Path
 import pandas as pd
 
 SEED = 42
-LANDING = Path("data/landing")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+LANDING = PROJECT_ROOT / "data" / "landing"
 OUT_DIR = LANDING / "candidate_profiles"
 OUT_FILE = OUT_DIR / "candidate_profiles_synthetic.csv"
 
