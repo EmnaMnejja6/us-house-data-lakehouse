@@ -112,10 +112,11 @@ SQL_COUNTY = """
 WITH unit AS (
   SELECT year, state_po, county_fips, jurisdiction_fips, precinct, district_number, candidate, party_simplified,
          max(county_name)                                                                        AS county_name,
-         coalesce(sum(votes) FILTER (WHERE is_total_mode_row),
-                  sum(votes) FILTER (WHERE NOT is_total_mode_row))                               AS votes
+         coalesce(sum(votes) FILTER (WHERE is_total_mode_row IS TRUE),
+                  sum(votes) FILTER (WHERE NOT is_total_mode_row IS TRUE))                               AS votes
   FROM precinct
-  WHERE year = {y} AND county_fips IS NOT NULL AND NOT is_non_candidate AND candidate <> 'OTHERS'
+    WHERE year = {y} AND county_fips IS NOT NULL AND NOT is_non_candidate AND candidate <> 'OTHERS'
+        AND NOT (year = 2018 AND state_po = 'NY')
   GROUP BY year, state_po, county_fips, jurisdiction_fips, precinct, district_number, candidate, party_simplified
 )
 SELECT year, state_po, county_fips, max(county_name) AS county_name, party_simplified,
@@ -124,6 +125,7 @@ SELECT year, state_po, county_fips, max(county_name) AS county_name, party_simpl
        round(CAST(100 AS DOUBLE) * sum(votes) / sum(sum(votes)) OVER (PARTITION BY county_fips), 4) AS vote_share_pct,
        count(DISTINCT precinct)                                                                  AS n_precincts
 FROM unit GROUP BY year, state_po, county_fips, party_simplified
+QUALIFY sum(sum(votes)) OVER (PARTITION BY county_fips) > 0
 """
 
 REPORTS = {   # nom de table -> (SQL, source_utilisée, cascade_vers_y+2)
