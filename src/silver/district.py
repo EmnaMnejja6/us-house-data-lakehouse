@@ -14,7 +14,7 @@ WITH typed AS (
     try_cast(district AS INTEGER)                  AS district_number,
     upper(trim(candidate))                         AS candidate,
     upper(trim(party))                             AS party_detailed,
-    CASE WHEN upper(trim(party)) IN ('DEMOCRAT','DEMOCRATIC-FARMER-LABOR') THEN 'DEM'
+    CASE WHEN upper(trim(party)) LIKE 'DEMOCRAT%' THEN 'DEM'
          WHEN upper(trim(party)) = 'REPUBLICAN' THEN 'REP'
          ELSE 'OTHER' END                          AS party_simplified,
     upper(writein)       = 'TRUE'                  AS is_writein,
@@ -41,7 +41,7 @@ SELECT *,
     WHEN year IS NULL OR state_po IS NULL OR district_number IS NULL
          OR candidate IS NULL OR candidate = '' THEN 'R1_missing_key'
     WHEN candidate_votes IS NULL OR candidate_votes < 0 THEN 'R2_invalid_candidate_votes'
-    WHEN total_votes IS NULL OR candidate_votes > total_votes THEN 'R3_votes_exceed_total'
+    WHEN total_votes IS NULL OR (total_votes >= 0 AND candidate_votes > total_votes) THEN 'R3_votes_exceed_total'
     WHEN census_statefp IS NULL OR census_statefp <> state_fips THEN 'R4_unknown_state'
     WHEN district_number NOT BETWEEN 0 AND 53 THEN 'R5_district_out_of_range'
   END AS rule_failed
