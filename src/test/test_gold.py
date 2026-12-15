@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.common import S3, table_uri
 
 con = duckdb.connect()
-for name in ("report_party_share_state_year", "report_district_race", "report_county_party_share"):
+for name in ("report_party_share_state_year", "report_district_race", "report_county_party_share","report_finance_vs_result","report_finance_match_quality"):
     con.register(name, DeltaTable(table_uri("gold", name), storage_options=S3).to_pyarrow_dataset())
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "results"
@@ -49,6 +49,24 @@ QUERIES = {
       AND a.year = (SELECT min(year) FROM report_county_party_share)
       AND b.year = (SELECT max(year) FROM report_county_party_share)
     ORDER BY change_points DESC""",
+    "q5_party_share_by_year": """
+    SELECT
+        cand_ici,
+        is_winner,
+        AVG(ttl_receipts) AS avg_receipts
+    FROM report_finance_vs_result
+    WHERE party IN ('DEM', 'REP')
+    GROUP BY cand_ici, is_winner
+    ORDER BY cand_ici, is_winner;""",
+    "q5_match_quality": """
+    SELECT
+        year,
+        MAX(medsl_match_pct) AS medsl_match_pct,
+        MAX(major_match_pct) AS major_match_pct,
+        MAX(votes_covered_pct) AS votes_covered_pct
+    FROM report_finance_match_quality
+    GROUP BY year
+    ORDER BY year;"""
 }
 
 if __name__ == "__main__":
