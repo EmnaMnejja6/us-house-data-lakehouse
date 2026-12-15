@@ -1,0 +1,5 @@
+
+==============================================================================
+DÉMO 6 - compactage et Z-order sur silver.medsl_house_precinct (lot 2022)
+==============================================================================
+Requête testée : SELECT count(*) AS n, sum(votes) AS votes FROM sp WHERE _batch_id = '2022' AND state_po = 'MN' AND county_fips = '27095'

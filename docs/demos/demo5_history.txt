@@ -1,0 +1,64 @@
+
+==============================================================================
+DÉMO 5 - historique de silver.medsl_house_district
+==============================================================================
+silver.medsl_house_district : 23 commit(s) dans l'historique visible, version courante = 22
+
+v   horodatage (UTC)     opération       paramètres                                                              métriques                                                             
+--  -------------------  --------------  ----------------------------------------------------------------------  ----------------------------------------------------------------------
+0   2026-12-13 14:43:20  WRITE           partitionBy=["_batch_id"]; mode=ErrorIfExists                           added files=1, added rows=1359                                        
+1   2026-12-13 14:43:20  MERGE           matchedPredicates=[{"actionType":"update"}]; mergePredicate=t.dwh_r...  source rows=1466, target rows inserted=1466, output rows=1466         
+2   2026-12-13 14:43:20  MERGE           matchedPredicates=[{"actionType":"update"}]; notMatchedPredicates=[...  source rows=1349, target rows inserted=1349, output rows=1349         
+3   2026-12-13 14:43:20  MERGE           mergePredicate=t.dwh_row_id = s.dwh_row_id; notMatchedPredicates=[{...  source rows=1351, target rows inserted=1351, output rows=1351         
+4   2026-12-13 15:06:48  MERGE           notMatchedPredicates=[{"actionType":"insert"}]; notMatchedBySourceP...  source rows=1359, target rows updated=1359, output rows=1359          
+5   2026-12-13 15:06:49  MERGE           notMatchedBySourcePredicates=[]; matchedPredicates=[{"actionType":"...  source rows=1466, target rows updated=1466, output rows=1466          
+6   2026-12-13 15:06:49  MERGE           notMatchedPredicates=[{"actionType":"insert"}]; matchedPredicates=[...  source rows=1349, target rows updated=1349, output rows=1349          
+7   2026-12-13 15:06:49  MERGE           notMatchedPredicates=[{"actionType":"insert"}]; matchedPredicates=[...  source rows=1351, target rows updated=1351, output rows=1351          
+8   2026-12-13 15:10:06  MERGE           notMatchedPredicates=[{"actionType":"insert"}]; mergePredicate=t.dw...  source rows=1359, target rows updated=1359, output rows=1359          
+9   2026-12-13 15:10:20  MERGE           matchedPredicates=[{"actionType":"update"}]; notMatchedPredicates=[...  source rows=1359, target rows updated=1359, output rows=1359          
+10  2026-12-13 15:10:24  MERGE           notMatchedBySourcePredicates=[]; notMatchedPredicates=[{"actionType...  source rows=1466, target rows updated=1466, output rows=1466          
+11  2026-12-13 15:10:27  MERGE           matchedPredicates=[{"actionType":"update"}]; mergePredicate=t.dwh_r...  source rows=1349, target rows updated=1349, output rows=1349          
+12  2026-12-13 15:10:31  MERGE           mergePredicate=t.dwh_row_id = s.dwh_row_id; notMatchedPredicates=[{...  source rows=1351, target rows updated=1351, output rows=1351          
+13  2026-12-14 10:44:04  MERGE           matchedPredicates=[{"actionType":"update"}]; notMatchedBySourcePred...  source rows=1359, target rows updated=1359, output rows=1359          
+14  2026-12-14 10:44:12  MERGE           matchedPredicates=[{"actionType":"update"}]; notMatchedPredicates=[...  source rows=1466, target rows updated=1466, output rows=1466          
+15  2026-12-14 10:44:20  MERGE           notMatchedPredicates=[{"actionType":"insert"}]; notMatchedBySourceP...  source rows=1349, target rows updated=1349, output rows=1349          
+16  2026-12-14 10:44:25  MERGE           notMatchedBySourcePredicates=[]; notMatchedPredicates=[{"actionType...  source rows=1353, target rows inserted=2, target rows updated=1351,...
+17  2026-12-14 19:35:40  MERGE           notMatchedBySourcePredicates=[]; notMatchedPredicates=[{"actionType...  source rows=1359, target rows updated=1359, output rows=1359          
+18  2026-12-14 19:35:45  MERGE           mergePredicate=t.dwh_row_id = s.dwh_row_id; notMatchedPredicates=[{...  source rows=1466, target rows updated=1466, output rows=1466          
+19  2026-12-14 19:35:49  MERGE           notMatchedBySourcePredicates=[]; notMatchedPredicates=[{"actionType...  source rows=1349, target rows updated=1349, output rows=1349          
+20  2026-12-14 19:35:54  MERGE           notMatchedPredicates=[{"actionType":"insert"}]; notMatchedBySourceP...  source rows=1353, target rows updated=1353, output rows=1353          
+21  2026-12-14 19:46:11  ADD CONSTRAINT  constraints=[{"name":"candidate_votes_non_negative","e...               -                                                                     
+22  2026-12-14 19:46:25  MERGE           mergePredicate=t.dwh_row_id = s.dwh_row_id; notMatchedPredicates=[{...  source rows=12, target rows inserted=1, target rows updated=11, tar...
+
+--- Lecture : ce que chaque opération a fait
+- WRITE            écriture de fichiers Parquet (création ou append) : nouveaux fichiers 'add'
+- MERGE            upsert : fichiers contenant des clés touchées réécrits (remove + add), lignes insérées/mises à jour
+- ADD CONSTRAINT   contrainte CHECK enregistrée dans les métadonnées de la table (aucune donnée écrite)
+
+Une version = un fichier JSON dans _delta_log/. Les actions 'add' / 'remove' de chaque commit définissent
+quels fichiers Parquet composent la table à cette version : c'est ce qui rend ACID et voyage dans le temps possibles.
+
+--- Contenu brut du commit v22  (lakehouse/silver/medsl_house_district/_delta_log/00000000000000000022.json)
+commitInfo ->
+  {"timestamp": 1797277585827, "operation": "MERGE", "operationParameters":
+  {"notMatchedPredicates": "[{\"actionType\":\"insert\"}]", "notMatchedBySourcePredicates":
+  "[]", "mergePredicate": "t.dwh_row_id = s.dwh_row_id", "matchedPredicates":
+  "[{\"actionType\":\"update\"}]"}, "readVersion": 21, "engineInfo": "delta-rs:py-1.6.6",
+  "operationMetrics": {"num_source_rows": 12, "num_target_rows_inserted": 1, "num_target_rows_  ... (tronqué)
+add ->
+  {"path":
+  "_batch_id=2022-corr/part-00000-716a2e42-7895-4b6c-9466-1ffa1b300288-c000.snappy.parquet",
+  "partitionValues": {"_batch_id": "2022-corr"}, "size": 5828, "modificationTime":
+  1797277585825, "dataChange": true, "stats": "{\"numRecords\":12,\"minValues\":{\"is_writein\":
+  false,\"party_detailed\":\"DEMOCRAT\",\"state_fips\":\"06\",\"_source_file\":\"house_district_
+  2022_corrections.csv\",\"party_simplified\":\"DEM\"  ... (tronqué)
+add ->
+  {"path": "_batch_id=2022/part-00000-be9f913c-a412-452a-8735-bc8ba09617d5-c000.snappy.parquet",
+  "partitionValues": {"_batch_id": "2022"}, "size": 85197, "modificationTime": 1797277585827,
+  "dataChange": true, "stats": "{\"numRecords\":1338,\"minValues\":{\"party_detailed\":\"ALLIANC
+  E\",\"dwh_row_id\":\"001948d0c0363e5c3134894b51324b52\",\"is_unofficial\":false,\"is_writein\"
+  :false,\"_source_file\":\"house_district_2022  ... (tronqué)
+remove ->
+  {"path": "_batch_id=2022/part-00000-26190af3-ad33-42b7-b7e2-bfa662884336-c000.snappy.parquet",
+  "dataChange": true, "deletionTimestamp": 1797277585827, "extendedFileMetadata": true,
+  "partitionValues": {"_batch_id": "2022"}, "size": 85834}

@@ -1,0 +1,105 @@
+
+==============================================================================
+DÉMO 2 - correction par MERGE puis audit (année 2022, correction simulée)
+==============================================================================
+
+--- Plan de la correction (SIMULÉE, annoncée)
+district  gagnant (avant)  votes   marge (avant)  correction
+--------  ---------------  ------  -------------  ----------
+CT-05     GEORGE LOGAN     123342  24             -250      
+CO-03     LAUREN BOEBERT   163339  46             -250      
+CA-13     JOHN DUARTE      66560   64             -250      
++ 1 ligne insérée : « ZZ CORRECTION DEMO WRITE-IN » (25 votes) dans CT-05
+
+versions AVANT : silver.medsl_house_district v25 | gold.report_district_race v11
+
+--- 1/4 Fichier de corrections -> landing/corrections/
+État  district  résultat         lignes du district
+----  --------  ---------------  ------------------
+CT    5         gagnant corrigé  4                 
+CO    3         gagnant corrigé  5                 
+CA    13        gagnant corrigé  2                 
+12 lignes écrites dans house_district_2022_corrections.csv (lot « 2022-corr »)
+
+--- 2/4 Bronze : ingestion du lot de corrections (append, jamais d'écrasement du lot d'origine)
+bronze.medsl_house_district: batch 2022-corr loaded from house_district_2022_corrections.csv
+bronze.medsl_house_district -> v26
+
+--- 3/4 Silver : MERGE sur dwh_row_id (update si la clé existe, insert sinon)
+2022-corr silver: 12 quarantine: 0
+[]
+
+Métriques du MERGE :
+  num_output_rows                  12
+  num_source_rows                  12
+  num_target_files_added           1
+  num_target_files_removed         1
+  num_target_files_scanned         5
+  num_target_files_skipped_during_scan 0
+  num_target_rows_copied           0
+  num_target_rows_deleted          0
+  num_target_rows_inserted         0
+  num_target_rows_updated          12
+
+silver.medsl_house_district : v25 -> v26
+
+--- AUDIT silver : même indicateur, deux versions (voyage dans le temps)
+Votes 2022 par parti
+parti  lignes v25  votes v25  lignes v26  votes v26  écart
+-----  ----------  ---------  ----------  ---------  -----
+DEM    429         51294959   429         51295459   500  
+OTHER  491         2919961    491         2919961    0    
+REP    430         54226994   430         54227244   250  
+
+TOTAL : 1350 lignes / 108441914 votes (v25)  ->  1350 lignes / 108442664 votes (v26)   écart = +750 votes
+
+Districts corrigés
+district  lignes avant  votes avant  lignes après  votes après  écart
+--------  ------------  -----------  ------------  -----------  -----
+CA-13     2             133056       2             133306       250  
+CO-03     5             326785       5             327035       250  
+CT-05     5             253197       5             253447       250  
+
+--- Lignes modifiées / insérées (jointure des deux versions sur dwh_row_id)
+district  candidat                     votes avant  votes après  action
+--------  ---------------------------  -----------  -----------  ------
+CA-13     ADAM GRAY                    66496        66496        UPDATE
+CA-13     JOHN DUARTE                  66560        66810        UPDATE
+CO-03     ADAM FRISCH                  163293       163293       UPDATE
+CO-03     KRISTIN SKOWRONSKI           71           71           UPDATE
+CO-03     LAUREN BOEBERT               163339       163589       UPDATE
+CO-03     MARINA ZIMMERMAN             74           74           UPDATE
+CO-03     RICHARD ÂTURTLEÂ TETU    8            8            UPDATE
+CT-05     GEORGE LOGAN                 123342       123092       UPDATE
+CT-05     INDEPENDENT                  2492         2492         UPDATE
+CT-05     JAHANA HAYES                 123318       123818       UPDATE
+CT-05     WORKING FAMILIES             4020         4020         UPDATE
+CT-05     ZZ CORRECTION DEMO WRITE-IN  25           25           UPDATE
+
+--- 4/4 Gold : recalcul de la partition de l'année (overwrite avec prédicat)
+run 65f0874c | silver district v26 | silver precinct v118
+[report_party_share_state_year] year=2022:    148 lignes -> gold v8 | états dont la somme des parts ≠ 100 : 0
+[report_district_race] year=2022:    435 lignes -> gold v12 | courses 435 | sans adversaire 15 | valid_votes ≠ totalvotes 36 | changements de parti 47
+[report_district_race] year=2024:    436 lignes -> gold v13 | courses 436 | sans adversaire 17 | valid_votes ≠ totalvotes 10 | changements de parti 20
+[report_county_party_share] year=2022:   7347 lignes -> gold v8 | comtés 3037 | parts nulles 0
+
+gold.report_district_race : v11 -> v13
+district  gagnant avant   gagnant après   marge avant  marge après  chgt parti avant  chgt parti après
+--------  --------------  --------------  -----------  -----------  ----------------  ----------------
+CA-13     JOHN DUARTE     JOHN DUARTE     64           314          True              True            
+CO-03     LAUREN BOEBERT  LAUREN BOEBERT  46           296          False             False           
+CT-05     GEORGE LOGAN    JAHANA HAYES    24           726          True              False           
+
+Indicateur gold : districts ayant changé de parti en 2022 : 48 (v11) -> 47 (v13)
+
+--- Lignage : quelle version de silver a produit quelle version de gold
+run       cible                          partition  v cible  source                v source  lignes
+--------  -----------------------------  ---------  -------  --------------------  --------  ------
+65f0874c  report_county_party_share      2022       8        medsl_house_precinct  118       7347  
+65f0874c  report_district_race           2024       13       medsl_house_district  26        436   
+65f0874c  report_district_race           2022       12       medsl_house_district  26        435   
+65f0874c  report_party_share_state_year  2022       8        medsl_house_district  26        148   
+056c7b3c  report_county_party_share      2022       7        medsl_house_precinct  118       7347  
+056c7b3c  report_district_race           2024       11       medsl_house_district  25        436   
+
+Pour annuler la démo : DeltaTable(silver).restore(25) puis python src/build_gold.py --years 2022

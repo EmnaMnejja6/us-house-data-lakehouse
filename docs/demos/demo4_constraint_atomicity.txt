@@ -1,0 +1,10 @@
+
+==============================================================================
+DÉMO 4 - contrainte CHECK et atomicité sur silver.medsl_house_district
+==============================================================================
+
+--- 1/ Ajout de la contrainte (vérifiée sur les lignes EXISTANTES, puis sur chaque écriture)
+ALTER TABLE ... ADD CONSTRAINT candidate_votes_non_negative CHECK (candidate_votes IS NULL OR candidate_votes >= 0)
+contraintes actives : {'delta.constraints.candidate_votes_non_negative': 'candidate_votes IS NULL OR candidate_votes >= 0'}
+
+--- 2/ Lot de test : 2 lignes, dont une invalide (candidate_votes = -3)
