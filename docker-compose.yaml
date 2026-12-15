@@ -10,5 +10,21 @@ services:
       - "23646:23646"
     volumes:
       - seaweed_data:/data
+
+  superset:
+    build:
+      context: .
+      dockerfile: Dockerfile.superset
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-lakehouse_superset_secret_key_2026_dev}
+    volumes:
+      - superset_home:/app/superset_home
+      - ./data/gold_db:/app/gold_db:ro
+    depends_on:
+      - seaweedfs
+
 volumes:
   seaweed_data:
+  superset_home:
