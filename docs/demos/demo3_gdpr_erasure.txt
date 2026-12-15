@@ -1,0 +1,9 @@
+
+==============================================================================
+DÉMO 3 - droit à l'effacement (RGPD art. 17)
+==============================================================================
+
+--- Personne concernée (profil SYNTHÉTIQUE) - données avant effacement
+candidate_natural_key  candidate_name  state  fec_cand_id  birth_date  email                  phone          
+---------------------  --------------  -----  -----------  ----------  ---------------------  ---------------
+AK|CHRIS|BYE           CHRIS BYE       AK     H2AK01216    1990-11-08  chris.bye@example.org  +1-387-555-0128

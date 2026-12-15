@@ -1,0 +1,52 @@
+
+==============================================================================
+PARTIE A - colonnes apparues dans les tables bronze (schema_mode='merge')
+==============================================================================
+
+--- bronze.medsl_house_precinct (versions 0 à 3)
+v0 : 27 colonnes au départ
+v1 : +1 colonne(s) -> ['readme_check']   (27 -> 28 colonnes)
+
+--- colonne « readme_check » (apparue en v1) : valeurs par lot
+_batch_id  lignes   non_nulles  nulles 
+---------  -------  ----------  -------
+2018       836424   836424      0      
+2020       797183   797183      0      
+2022       784248   784248      0      
+2024       1177213  0           1177213
+
+(colonne non numérique : le même raisonnement s'applique aux comptages, count(col) ignore les NULL)
+
+--- bronze.medsl_house_district (versions 0 à 24)
+v0 : 23 colonnes au départ
+aucune évolution de schéma sur cette table
+
+--- bronze.fec_webl (versions 0 à 3)
+v0 : 33 colonnes au départ
+aucune évolution de schéma sur cette table
+
+--- Pourquoi NULL (et pas 0) pour les lots antérieurs ?
+NULL dit « la donnée n'existait pas » ; 0 dirait « la valeur était nulle ». Le bronze ne corrige pas et
+n'invente rien : il garde NULL. C'est au silver (ou à la requête) de décider, avec coalesce(), si 0 est
+légitime métier (ex. 'pas de redevance avant mars' = 0 €), en le documentant.
+
+==============================================================================
+PARTIE B - refus puis acceptation d'une nouvelle colonne (table jetable demo/)
+==============================================================================
+table créée : version 4, colonnes ['course_id', 'montant', '_batch_id']
+
+--- Lot de mars (avec la colonne « redevance »), SANS schema_mode
+SchemaMismatchError: Cannot cast schema, number of fields does not match: 4 vs 3
+-> version après l'échec : 4 (inchangée : True)
+
+--- Même lot AVEC schema_mode="merge"
+-> version 5, colonnes ['course_id', 'montant', '_batch_id', 'redevance']
+course_id  _batch_id  redevance
+---------  ---------  ---------
+6          2025-03    0.75     
+1          2025-01             
+2          2025-01             
+Les lots antérieurs (2025-01) lisent NULL pour la nouvelle colonne.
+
+--- Voyage dans le temps : la version d'avant n'a pas la colonne
+version 4 : colonnes ['course_id', 'montant', '_batch_id']
